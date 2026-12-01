@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // مسیرهای خصوصی و پنل مدیریت هرگز نباید ایندکس شوند
-        disallow: ["/me", "/auth", "/checkout", "/receipt", "/ops-"],
+        disallow: ["/admin", "/api/", "/me", "/auth", "/checkout", "/receipt", "/ops-"],
       },
     ],
     sitemap: `${env.siteUrl}/sitemap.xml`,

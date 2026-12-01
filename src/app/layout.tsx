@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import { PointerGlow } from "@/components/motion/pointer-glow";
 import { env } from "@/lib/config/env";
 import { site } from "@/lib/config/site";
@@ -89,11 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="grain flex min-h-full flex-col bg-paper text-ink antialiased">
         <PointerGlow />
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </body>
     </html>

@@ -2,6 +2,8 @@ import { ArrowRight, Compass } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/config/site";
 
@@ -11,6 +13,18 @@ export const metadata: Metadata = {
 };
 
 export default function NotFound() {
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        <NotFoundBody />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+function NotFoundBody() {
   return (
     <div className="shell flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
       <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-brand-tint text-accent">
