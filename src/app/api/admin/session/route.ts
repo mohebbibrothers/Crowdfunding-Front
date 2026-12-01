@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { normalizePhone } from "@/lib/utils/digits";
+
 import {
   backendCall,
   clearTokens,
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
     phone?: string;
     password?: string;
   };
-  const phone = String(body.phone ?? "").trim();
+  const phone = normalizePhone(String(body.phone ?? ""));
   const password = String(body.password ?? "");
 
   if (!phone || !password) {

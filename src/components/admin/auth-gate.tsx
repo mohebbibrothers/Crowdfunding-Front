@@ -12,6 +12,7 @@ import {
   type SessionResponse,
 } from "@/lib/admin/client";
 import { cn } from "@/lib/utils/cn";
+import { digitsOnly, isValidIranMobile, normalizePhone } from "@/lib/utils/digits";
 
 import { Alert, Field, TextInput } from "./field";
 
@@ -78,7 +79,10 @@ export function AuthGate({
     setBusy(true);
     setError(null);
     try {
-      const session = await jsonRequest<SessionResponse>("/api/admin/session", { phone, password });
+      const session = await jsonRequest<SessionResponse>("/api/admin/session", {
+        phone: normalizePhone(phone),
+        password,
+      });
       if (!session.authenticated) {
         setError("این حساب دسترسی پنل مدیریت ندارد.");
         return;
@@ -200,12 +204,20 @@ export function AuthGate({
 
           {step === "credentials" ? (
             <form onSubmit={submitCredentials} className="flex flex-col gap-4" noValidate>
-              <Field label="شمارهٔ موبایل" required hint="همان شماره‌ای که مدیر سامانه ساخته است.">
+              <Field
+                label="شمارهٔ موبایل"
+                required
+                hint={
+                  phone && !isValidIranMobile(phone)
+                    ? "شماره باید ۱۱ رقم و با ۰۹ شروع شود — نمونه: ۰۹۱۲۱۲۳۴۵۶۷"
+                    : "همان شماره‌ای که مدیر سامانه ساخته است (نام کاربری نداریم)."
+                }
+              >
                 <TextInput
                   name="phone"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  inputMode="numeric"
+                  onChange={(event) => setPhone(digitsOnly(event.target.value).slice(0, 13))}
+                  inputMode="tel"
                   autoComplete="username"
                   placeholder="09121234567"
                   dir="ltr"
@@ -224,8 +236,20 @@ export function AuthGate({
                   required
                 />
               </Field>
-              {error ? <Alert>{error}</Alert> : null}
-              <Button type="submit" size="lg" disabled={busy}>
+              {error ? (
+                <Alert>
+                  {error}
+                  <span className="mt-1 block text-[0.72rem] opacity-80">
+                    ورود با «شمارهٔ موبایل» انجام می‌شود، نه نام کاربری. اگر شماره را مطمئن می‌دانید،
+                    گذرواژه را از ترمینال هاست بازنشانی کنید.
+                  </span>
+                </Alert>
+              ) : null}
+              <Button
+                type="submit"
+                size="lg"
+                disabled={busy || !isValidIranMobile(phone) || password.length < 1}
+              >
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {busy ? "در حال بررسی…" : "ورود به پنل"}
               </Button>
