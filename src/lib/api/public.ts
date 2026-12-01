@@ -24,7 +24,12 @@ export type CampaignOrder = "fair" | "newest" | "ending_soon" | "most_funded" | 
 export type CampaignUrgencyFilter = "normal" | "urgent" | "emergency";
 
 export interface CampaignQuery {
-  status?: CampaignStatusFilter;
+  /**
+   * «all» یعنی پارامتر `status` اصلاً فرستاده نشود تا بک‌اند همهٔ
+   * وضعیت‌های قابل‌نمایش (`PUBLIC_VISIBLE_STATUSES`) را برگرداند.
+   * پیش‌تر مقدار پیش‌فرضِ این تابع `active` بود و راهی برای دیدن همه نبود.
+   */
+  status?: CampaignStatusFilter | "all";
   order?: CampaignOrder;
   category?: string;
   benefactor?: string;
@@ -45,7 +50,7 @@ export async function listCampaigns(
 ): Promise<PublicResult<CampaignCard>> {
   const raw = await apiRequestSafe("v1_campaigns_list", {
     query: {
-      status: query.status ?? "active",
+      status: query.status && query.status !== "all" ? query.status : undefined,
       order: query.order ?? "fair",
       category: query.category,
       benefactor: query.benefactor,

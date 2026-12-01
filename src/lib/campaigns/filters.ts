@@ -10,6 +10,14 @@ import type { CampaignOrder, CampaignStatusFilter, CampaignUrgencyFilter } from 
  */
 
 export const STATUS_VALUES = ["active", "completed", "executing", "fulfilled"] as const;
+/**
+ * «همه» یک وضعیت واقعی در بک‌اند نیست؛ یعنی پارامتر `status` را نفرست.
+ * بک‌اند وقتی این پارامتر نباشد همهٔ وضعیت‌های قابل‌نمایش
+ * (`PUBLIC_VISIBLE_STATUSES`) را برمی‌گرداند. پیش‌تر «همه» به‌اشتباه همان
+ * «در حال جذب» بود و کلیک روی آن هیچ تغییری نمی‌داد.
+ */
+export const STATUS_FILTER_VALUES = ["all", ...STATUS_VALUES] as const;
+export type StatusFilter = (typeof STATUS_FILTER_VALUES)[number];
 export const ORDER_VALUES = ["fair", "newest", "ending_soon", "most_funded", "urgent"] as const;
 export const URGENCY_VALUES = ["normal", "urgent", "emergency"] as const;
 
@@ -18,6 +26,12 @@ export const STATUS_LABELS: Record<CampaignStatusFilter, string> = {
   executing: "در حال اجرا",
   completed: "تکمیل ظرفیت",
   fulfilled: "اجراشده",
+};
+
+/** برچسب صافی وضعیت، شامل گزینهٔ «همه». */
+export const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
+  ...STATUS_LABELS,
+  all: "همه",
 };
 
 export const ORDER_LABELS: Record<CampaignOrder, string> = {
@@ -69,7 +83,7 @@ export const PROVINCES = [
   "یزد",
 ] as const;
 
-export const DEFAULT_STATUS: CampaignStatusFilter = "active";
+export const DEFAULT_STATUS: StatusFilter = "active";
 export const DEFAULT_ORDER: CampaignOrder = "fair";
 
 export interface CampaignFilters {
@@ -77,7 +91,7 @@ export interface CampaignFilters {
   category: string;
   province: string;
   urgency: CampaignUrgencyFilter | "";
-  status: CampaignStatusFilter;
+  status: StatusFilter;
   order: CampaignOrder;
   matching: boolean;
 }
@@ -112,7 +126,7 @@ export function parseFilters(params: RawSearchParams): CampaignFilters {
     category: SLUG_RE.test(category) ? category : "",
     province: (PROVINCES as readonly string[]).includes(province) ? province : "",
     urgency: oneOf(URGENCY_VALUES, first(params.urgency), "" as CampaignUrgencyFilter | ""),
-    status: oneOf(STATUS_VALUES, first(params.status), DEFAULT_STATUS),
+    status: oneOf(STATUS_FILTER_VALUES, first(params.status), DEFAULT_STATUS),
     order: oneOf(ORDER_VALUES, first(params.order), DEFAULT_ORDER),
     matching: first(params.matching) === "1" || first(params.matching) === "true",
   };

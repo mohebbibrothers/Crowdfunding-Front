@@ -24,14 +24,16 @@ export function SiteFooter() {
       <div className="shell relative">
         {/* ── بخش بالا: امضا + ستون‌های لینک ───────────────────────────── */}
         <div className="grid gap-12 py-14 lg:grid-cols-[1.15fr_1.35fr] lg:gap-16 lg:py-16">
-          <Reveal variant="up" className="max-w-md">
-            <BrandSignatureH className="h-20 opacity-95" />
+          {/* در موبایل کل این ستون وسط‌چین است: امضا، توضیح، شبکه‌های اجتماعی.
+              از sm به بالا به تراز طبیعیِ راست‌چین سایت برمی‌گردد. */}
+          <Reveal variant="up" className="mx-auto max-w-md text-center lg:mx-0 lg:text-start">
+            <BrandSignatureH className="mx-auto h-20 opacity-95 lg:mx-0" />
             <p className="inv-soft mt-7 text-[0.95rem] leading-8">
               {site.name} سامانهٔ سهم‌محور {site.organisation} است: هر حرکت خیر به سهم‌های روشن تقسیم
               می‌شود تا مشارکت، ساده، قابل پیگیری و قابل اثبات باشد.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
               {brand.socials
                 .filter((social) => social.href)
                 .map((social) => {
@@ -73,12 +75,14 @@ export function SiteFooter() {
                     : undefined
                 }
               >
-                <h2 className="inv-gold text-[0.8rem] font-bold tracking-wide">{group.title}</h2>
+                <h2 className="inv-gold text-center text-[0.8rem] font-bold tracking-wide lg:text-start">
+                  {group.title}
+                </h2>
                 <ul
                   className={
                     groupIndex === site.footer.groups.length - 1
-                      ? "mt-4 grid grid-cols-2 gap-x-6 gap-y-1 sm:block sm:space-y-3"
-                      : "mt-4 space-y-3"
+                      ? "mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-center sm:block sm:space-y-3 lg:text-start"
+                      : "mt-4 space-y-3 text-center lg:text-start"
                   }
                 >
                   {group.links.map((link) => (
@@ -99,7 +103,7 @@ export function SiteFooter() {
         </div>
 
         {/* ── نوار میانی: جملهٔ پایانی + بازگشت به بالا ─────────────────── */}
-        <div className="inv-rule flex flex-wrap items-center justify-between gap-6 border-t py-7">
+        <div className="inv-rule flex flex-col items-center gap-6 border-t py-7 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:text-start">
           <p className="inv-soft max-w-xs text-[0.82rem] leading-6">
             {site.organisation} — نهادی عام‌المنفعه، با مجوز رسمی
             <br className="hidden sm:block" />

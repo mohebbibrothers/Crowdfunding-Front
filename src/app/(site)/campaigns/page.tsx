@@ -14,7 +14,7 @@ import { Words } from "@/components/motion/words";
 import { ButtonLink } from "@/components/ui/button";
 import { getPlatform, listCampaigns, listCategories } from "@/lib/api/public";
 import {
-  STATUS_LABELS,
+  STATUS_FILTER_LABELS,
   hasActiveFilters,
   parseFilters,
   type RawSearchParams,
@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const filters = parseFilters(await searchParams);
   const filtered = hasActiveFilters(filters);
   const title = filtered
-    ? `حرکت‌های خیر — ${STATUS_LABELS[filters.status]}`
+    ? `حرکت‌های خیر — ${STATUS_FILTER_LABELS[filters.status]}`
     : "حرکت‌های خیر — فهرست کامل حرکت‌های سهم‌محور";
 
   return {
@@ -60,7 +60,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function CampaignsPage({ searchParams }: Props) {
   const filters = parseFilters(await searchParams);
 
-  const [campaigns, categories, platform] = await Promise.all([
+  /*
+   * کاتالوگ کامل (بدون صافی وضعیت) در همین درخواست گرفته می‌شود تا کنار هر
+   * موضوع، تعداد واقعی حرکت‌ها نوشته شود. عدد از «نتیجهٔ صافی‌شده» گرفته
+   * نمی‌شود؛ وگرنه انتخاب یک موضوع، عدد بقیه را صفر نشان می‌داد و کاربر فکر
+   * می‌کرد موضوعی نمانده. هر دو درخواست موازی‌اند و از کش ۶۰ثانیه‌ای می‌آیند.
+   */
+  const [campaigns, catalogue, categories, platform] = await Promise.all([
     listCampaigns({
       status: filters.status,
       order: filters.order,
@@ -70,6 +76,7 @@ export default async function CampaignsPage({ searchParams }: Props) {
       has_matching: filters.matching || undefined,
       q: filters.q || undefined,
     }),
+    listCampaigns({ status: "all", order: "fair" }),
     listCategories(),
     getPlatform(),
   ]);
@@ -77,6 +84,7 @@ export default async function CampaignsPage({ searchParams }: Props) {
   const matchingAvailable = platform.features.matching_grants;
   const items = campaigns.items;
   const count = campaigns.count;
+  const categoryCounts = catalogue.ok ? countByCategory(catalogue.items) : undefined;
 
   return (
     <>
@@ -123,7 +131,7 @@ export default async function CampaignsPage({ searchParams }: Props) {
             <h1 className="display-2">
               <Words text="حرکت‌هایی که منتظر سهم تو هستند" delay={60} step={70} />
             </h1>
-            <p className="mt-4 max-w-2xl text-[0.95rem] leading-8 text-muted">
+            <p className="text-justify-fa mt-4 max-w-2xl text-[0.95rem] leading-8 text-muted">
               هر کارت یک نیاز واقعی با مبلغ روشن است؛ سهم‌های باقی‌مانده همین حالا به‌روزند. با
               موضوع، استان، فوریت یا حامی مضاعف صافی کن تا به نزدیک‌ترین حرکت برسی.
             </p>
@@ -158,11 +166,17 @@ export default async function CampaignsPage({ searchParams }: Props) {
 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
           {/* صافی‌های دسکتاپ */}
-          <aside className="hidden w-[16.5rem] shrink-0 lg:sticky lg:top-28 lg:block">
-            <div className="rounded-card border border-line bg-surface p-5 shadow-e1">
+          {/*
+            ستون صافی‌ها فقط از دسکتاپ می‌آید (موبایل شیت دارد). چسبان است تا
+            هنگام مرور نتیجه‌ها هم در دسترس بماند؛ اگر بلندتر از قاب شد، خودش
+            می‌سُرد — با نوار اسکرولِ پنهان تا لبهٔ صفحه شلوغ نشود.
+          */}
+          <aside className="no-scrollbar hidden w-[17.5rem] shrink-0 lg:sticky lg:top-[5.75rem] lg:block lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-auto">
+            <div className="rounded-card border border-line bg-surface p-4 shadow-e1">
               <FiltersPanel
                 filters={filters}
                 categories={categories}
+                counts={categoryCounts}
                 matchingAvailable={matchingAvailable}
               />
             </div>
@@ -180,6 +194,7 @@ export default async function CampaignsPage({ searchParams }: Props) {
                   <FiltersSheet
                     filters={filters}
                     categories={categories}
+                    counts={categoryCounts}
                     matchingAvailable={matchingAvailable}
                     count={count}
                   />
@@ -246,6 +261,19 @@ export default async function CampaignsPage({ searchParams }: Props) {
       <ItemListJsonLd items={items.map((item) => ({ slug: item.slug, title: item.title }))} />
     </>
   );
+}
+
+/** شمار حرکت‌های هر موضوع در کاتالوگ عمومی. */
+function countByCategory(
+  items: Array<{ category: { slug: string } | null }>,
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    const slug = item.category?.slug;
+    if (!slug) continue;
+    counts[slug] = (counts[slug] ?? 0) + 1;
+  }
+  return counts;
 }
 
 function Stat({ value, label }: { value: number; label: string }) {

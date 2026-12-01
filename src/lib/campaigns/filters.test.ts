@@ -94,3 +94,25 @@ describe("activeFilterKeys / withFilter", () => {
     expect(withFilter(f, { q: "" })).toBe("/campaigns?category=education&order=newest");
   });
 });
+
+describe("صافی وضعیت «همه»", () => {
+  it("مقدار all را می‌پذیرد و پیش‌فرض نیست", () => {
+    const f = parseFilters({ status: "all" });
+    expect(f.status).toBe("all");
+    expect(hasActiveFilters(f)).toBe(true);
+    expect(activeFilterKeys(f)).toContain("status");
+  });
+
+  it("all را در آدرس نگه می‌دارد (تا اشتراک‌شدنی بماند)", () => {
+    expect(toQueryString({ ...parseFilters({}), status: "all" })).toBe("?status=all");
+  });
+
+  it("وضعیت پیش‌فرض در آدرس نوشته نمی‌شود", () => {
+    expect(toQueryString({ ...parseFilters({}), status: DEFAULT_STATUS })).toBe("");
+  });
+
+  it("برداشتن چیپ وضعیت، به پیش‌فرض برمی‌گردد نه به all", () => {
+    const f = parseFilters({ status: "all" });
+    expect(withFilter(f, { status: "active" })).toBe("/campaigns");
+  });
+});

@@ -42,16 +42,22 @@ export function SiteHeader() {
         پرش به محتوای اصلی
       </a>
 
-      <div
-        className={cn(
-          "shell flex items-center justify-between gap-3 transition-[height] duration-500 ease-out-soft",
-          scrolled ? "h-16 lg:h-18" : "h-20 lg:h-[5.5rem]",
-        )}
-      >
+      {/*
+        ارتفاع هدر ثابت است و هنگام اسکرول تغییر نمی‌کند.
+        پیش‌تر ارتفاع از ۵.۵rem به ۴.۵rem می‌رفت؛ چون هدر sticky است و در جریان
+        صفحه فضا می‌گیرد، این تغییر ارتفاعِ ناگهانی کل محتوا را ۱۶ پیکسل بالا/پایین
+        می‌پراند و در آستانهٔ scrollY>۸ باعث «لرزش» صفحه می‌شد (سنجیده شد:
+        ارتفاع سند ۲۱۵۴↔۲۱۳۸ و جهش اسکرول ۱۱۲→۱۰۴). حالا فقط شیشه‌ای‌شدن پس‌زمینه
+        و یک مقیاسِ transform روی نشان تغییر می‌کند — بی‌هیچ اثری بر چیدمان.
+      */}
+      <div className="shell flex h-[4.6rem] items-center justify-between gap-3 lg:h-20">
         <Link
           href="/"
           aria-label={`${site.organisation} — ${site.name}`}
-          className="group shrink-0 rounded-xl transition-transform duration-500 ease-out-soft hover:scale-[1.02]"
+          className={cn(
+            "group shrink-0 origin-right rounded-xl transition-transform duration-500 ease-out-soft hover:scale-[1.02]",
+            scrolled ? "scale-[0.94]" : "scale-100",
+          )}
         >
           <BrandLockup />
         </Link>

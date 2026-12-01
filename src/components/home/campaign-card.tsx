@@ -172,8 +172,12 @@ export function CampaignCard({ campaign }: { campaign: CampaignCardData }) {
           </Link>
         </h3>
 
+        {/* متن توضیح دو‌سطری است و در کارت باریک، لبهٔ چپِ دندانه‌دار بد دیده
+            می‌شد؛ تراز دوطرفه آن را تمیز می‌کند. */}
         {subtitle ? (
-          <p className="mt-1.5 line-clamp-2 text-[0.83rem] leading-6 text-muted">{subtitle}</p>
+          <p className="text-justify-fa mt-1.5 line-clamp-2 text-[0.83rem] leading-6 text-muted">
+            {subtitle}
+          </p>
         ) : null}
 
         <div className="mt-auto pt-5">

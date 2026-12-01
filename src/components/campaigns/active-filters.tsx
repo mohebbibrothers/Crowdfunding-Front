@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import {
   ORDER_LABELS,
-  STATUS_LABELS,
+  STATUS_FILTER_LABELS,
   URGENCY_LABELS,
   withFilter,
   type CampaignFilters,
@@ -59,7 +59,7 @@ export function ActiveFilters({
     chips.push({
       key: "status",
       label: "وضعیت",
-      value: STATUS_LABELS[filters.status],
+      value: STATUS_FILTER_LABELS[filters.status],
       href: withFilter(filters, { status: "active" }),
     });
   }
