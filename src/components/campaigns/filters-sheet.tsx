@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { FiltersPanel } from "@/components/campaigns/filters-panel";
+import { useScrollLock } from "@/components/ui/use-scroll-lock";
 import { activeFilterKeys, type CampaignFilters } from "@/lib/campaigns/filters";
 import type { CategoryItem } from "@/lib/api/schemas";
 import { formatInt } from "@/lib/format/numbers";
@@ -29,6 +30,18 @@ export function FiltersSheet({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [open, setOpen] = useState(false);
   const activeCount = activeFilterKeys(filters).length;
+  useScrollLock(open);
+
+  // اگر صفحه به عرض دسکتاپ رسید (چرخش تبلت یا تغییر اندازهٔ پنجره)، شیت بسته شود
+  // تا هم‌زمان با ستون صافی‌های دسکتاپ دو نسخه روی صفحه نماند.
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) dialogRef.current?.close();
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;

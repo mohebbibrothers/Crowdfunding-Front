@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
+import { Check, MapPin, RotateCcw, Sparkles } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -14,6 +14,7 @@ import {
   toQueryString,
   type CampaignFilters,
 } from "@/lib/campaigns/filters";
+import { Select } from "@/components/ui/select";
 import type { CategoryItem } from "@/lib/api/schemas";
 import { cn } from "@/lib/utils/cn";
 
@@ -156,25 +157,16 @@ export function FiltersPanel({
 
         <section>
           <GroupHeading>استان اجرا</GroupHeading>
-          <div className="relative">
-            <select
-              value={filters.province}
-              onChange={(event) => apply({ province: event.target.value })}
-              aria-label="فیلتر استان"
-              className="w-full appearance-none rounded-xl border border-line bg-surface px-3 py-2.5 pe-9 text-[0.84rem] font-semibold text-ink transition-colors hover:border-brand-soft focus-visible:border-accent"
-            >
-              <option value="">همهٔ استان‌ها</option>
-              {PROVINCES.map((province) => (
-                <option key={province} value={province}>
-                  {province}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted"
-              aria-hidden
-            />
-          </div>
+          <Select
+            label="همهٔ استان‌ها"
+            value={filters.province}
+            allLabel="همهٔ استان‌ها"
+            options={PROVINCES.map((province) => ({ value: province, label: province }))}
+            onChange={(next) => apply({ province: next })}
+            searchable
+            searchPlaceholder="نام استان…"
+            icon={<MapPin className="size-4" aria-hidden />}
+          />
         </section>
 
         <section>

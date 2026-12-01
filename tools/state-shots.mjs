@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 
-const BASE = process.env.BASE || "http://127.0.0.1:3053";
+const BASE = process.env.BASE || "http://127.0.0.1:3066";
 const OUT = process.env.OUT || new URL("../../shots/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();

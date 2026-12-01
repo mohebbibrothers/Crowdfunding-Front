@@ -1,18 +1,18 @@
 "use client";
 
-import { ArrowLeft, Menu, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { BrandLockup } from "@/components/brand/logo";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
 
 export function SiteHeader() {
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -23,19 +23,11 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // قفل اسکرول وقتی منوی موبایل باز است
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   return (
     <header
       className={cn(
         "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
-        scrolled || open
+        scrolled
           ? "glass border-b border-line shadow-e1"
           : "border-b border-transparent bg-paper/60",
       )}
@@ -105,65 +97,8 @@ export function SiteHeader() {
             <ArrowLeft className="size-3.5" aria-hidden />
           </ButtonLink>
 
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "بستن منو" : "باز کردن منو"}
-            className="inline-flex size-10 items-center justify-center rounded-pill border border-line text-ink-soft transition-colors hover:border-brand-soft hover:text-accent lg:hidden"
-          >
-            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-          </button>
+          <MobileMenu />
         </div>
-      </div>
-
-      {/* منوی موبایل — تمام‌قد، با فراخوان پایین */}
-      <div
-        id="mobile-nav"
-        hidden={!open}
-        className="fixed inset-x-0 top-20 bottom-0 z-40 overflow-y-auto border-t border-line bg-paper lg:hidden"
-      >
-        <nav aria-label="ناوبری موبایل" className="shell flex h-full flex-col py-6">
-          <ul className="space-y-1">
-            {site.nav.map((item, index) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  style={{ animationDelay: `${index * 45}ms` }}
-                  className="flex animate-rise items-center justify-between rounded-2xl px-4 py-4 text-[1.05rem] font-bold text-ink transition-colors hover:bg-brand-tint hover:text-accent"
-                >
-                  {item.label}
-                  <ArrowLeft className="size-4 text-muted" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-auto space-y-3 pt-6">
-            <ButtonLink
-              href="/campaigns"
-              size="lg"
-              className="w-full"
-              onClick={() => setOpen(false)}
-            >
-              سهیم می‌شوم
-            </ButtonLink>
-            <ButtonLink
-              href="/auth/login"
-              variant="secondary"
-              size="lg"
-              className="w-full"
-              onClick={() => setOpen(false)}
-            >
-              ورود به حساب
-            </ButtonLink>
-            <p className="pt-2 text-center text-[0.72rem] text-muted">
-              {site.organisation} · {site.tagline}
-            </p>
-          </div>
-        </nav>
       </div>
     </header>
   );
