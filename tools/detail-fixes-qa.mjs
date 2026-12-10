@@ -98,13 +98,25 @@ const activeLabel = (page) =>
     await leftArrow.click();
     await page.waitForTimeout(600);
     const stripState = await page.evaluate(() => {
-      const strip = document.querySelector('nav[aria-label="بخش‌های این حرکت"] > div > div');
+      const strip = document.querySelector(
+        'nav[aria-label="بخش‌های این حرکت"] div[role="presentation"]',
+      );
+      const arrows = Array.from(
+        document.querySelectorAll('nav[aria-label="بخش‌های این حرکت"] button'),
+      ).map((button) => ({
+        label: button.getAttribute("aria-label"),
+        visible: getComputedStyle(button.parentElement).opacity === "1",
+      }));
       return {
         scrollLeft: Math.round(strip.scrollLeft),
         max: strip.scrollWidth - strip.clientWidth,
+        arrows,
       };
     });
-    say(`after left arrow → scrollLeft=${stripState.scrollLeft} (max ${stripState.max})`);
+    say(
+      `after left arrow → scrollLeft=${stripState.scrollLeft} از ${stripState.max} · ` +
+        `لبه‌ها: ${JSON.stringify(stripState.arrows)}`,
+    );
     await page.screenshot({
       path: `${OUT}/04-mobile-nav-scrolled.png`,
       clip: { x: 0, y: 60, width: 360, height: 90 },
