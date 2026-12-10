@@ -205,7 +205,7 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
               <div className="card mt-3.5 flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                 <span
                   aria-hidden
-                  className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-tint text-[1.2rem] font-black text-accent"
+                  className="mx-auto grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-tint text-[1.2rem] font-black text-accent lg:mx-0"
                 >
                   {campaign.benefactor.logo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -218,9 +218,11 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
                     campaign.benefactor.name.trim().charAt(0) || "خ"
                   )}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[0.95rem] font-bold text-ink">
-                    <span className="truncate">{campaign.benefactor.name}</span>
+                <div className="min-w-0 flex-1 text-center lg:text-start">
+                  <p className="flex items-center justify-center gap-1.5 text-[0.95rem] font-bold text-ink lg:justify-start">
+                    <span className="min-w-0 text-balance lg:truncate">
+                      {campaign.benefactor.name}
+                    </span>
                     {campaign.benefactor.is_verified ? (
                       <BadgeCheck
                         className="size-4 shrink-0 text-accent"
@@ -228,7 +230,7 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
                       />
                     ) : null}
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.74rem] text-muted">
+                  <p className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[0.74rem] text-muted lg:justify-start">
                     <span className="inline-flex items-center gap-1">
                       <CategoryIcon
                         name={campaign.category?.icon_name ?? ""}
@@ -249,7 +251,7 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
                   href={`/campaigns?q=${encodeURIComponent(campaign.benefactor.name)}`}
                   variant="secondary"
                   size="sm"
-                  className="shrink-0 self-start sm:self-auto"
+                  className="shrink-0 self-center lg:self-auto"
                 >
                   حرکت‌های این خیریه
                   <ArrowLeft className="size-3.5" aria-hidden />
@@ -279,11 +281,11 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
           <SimilarCampaigns campaign={campaign} />
         </Suspense>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-card border border-dashed border-line-strong bg-surface-2/60 p-6 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 rounded-card border border-dashed border-line-strong bg-surface-2/60 p-6 text-center sm:flex-row sm:items-center lg:items-start lg:text-start">
           <p className="text-[0.86rem] leading-7 text-muted">
             این حرکت را باور داری و می‌خواهی بیشتر کمک کنی؟ حرکت‌های فوری همیشه در صفِ مشارکت‌اند.
           </p>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap justify-center gap-2">
             <ButtonLink href="/campaigns?urgency=emergency" size="md">
               حرکت‌های فوری
               <Compass className="size-4" aria-hidden />

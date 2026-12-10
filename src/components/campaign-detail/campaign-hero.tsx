@@ -140,7 +140,7 @@ export function CampaignHero({
               </p>
             ) : null}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <Badge tone={urgency.tone}>{urgency.label}</Badge>
               <Badge tone={campaign.status === "active" ? "brand" : "neutral"}>
                 {STATUS_META[campaign.status]}
@@ -159,7 +159,7 @@ export function CampaignHero({
               ) : null}
             </div>
 
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5 sm:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3.5 text-center sm:grid-cols-4 sm:gap-x-6 sm:text-start">
               <Stat
                 icon={<Target className="size-3.5" aria-hidden />}
                 label="مبلغ هدف"
@@ -193,15 +193,6 @@ export function CampaignHero({
               iconName={campaign.category?.icon_name}
               badges={
                 <>
-                  {campaign.urgency_level === "emergency" ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/25 bg-black/60 px-2.5 py-1 text-[0.7rem] font-bold text-rose-100 backdrop-blur-md">
-                      <span className="relative flex size-1.5">
-                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60" />
-                        <span className="relative inline-flex size-1.5 rounded-full bg-current" />
-                      </span>
-                      اضطراری
-                    </span>
-                  ) : null}
                   {campaign.is_featured ? (
                     <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/25 bg-black/60 px-2.5 py-1 text-[0.7rem] font-bold text-amber-100 backdrop-blur-md">
                       <Sparkles className="size-3" aria-hidden />
@@ -221,23 +212,26 @@ export function CampaignHero({
         </div>
 
         {/* ── نوار دفترِ سهم‌ها ─────────────────────────────────────────── */}
-        <div className="mt-7 rounded-2xl border border-line bg-surface p-4 shadow-e1">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p className="text-[0.82rem] font-bold text-ink">
-              دفتر سهم‌های این حرکت
-              <span className="ms-2 text-[0.7rem] font-medium text-muted">
-                {formatInt(campaign.funded_shares)} از {formatInt(campaign.total_shares)} سهم تأمین
-                شد
-              </span>
-            </p>
+        <div
+          data-testid="share-ledger"
+          className="mt-7 rounded-2xl border border-line bg-surface p-4 shadow-e1 sm:p-5"
+        >
+          {/* سرصفحهٔ دفتر: موبایل سه سطر تمیز، دسکتاپ دو ستون */}
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
+            <p className="text-[0.86rem] font-bold text-ink">دفتر سهم‌های این حرکت</p>
             <p className="num text-[0.72rem] text-muted">
               شروع: {formatJalali(campaign.created_at_jalali ?? campaign.created_at)}
               {campaign.ends_at_jalali ? ` · پایان: ${formatJalali(campaign.ends_at_jalali)}` : ""}
             </p>
           </div>
+          <p className="mt-1 text-[0.74rem] text-muted">
+            <span className="num font-bold text-accent">{formatInt(campaign.funded_shares)}</span>{" "}
+            از <span className="num font-bold text-ink">{formatInt(campaign.total_shares)}</span>{" "}
+            سهم تأمین شد
+          </p>
 
           <div
-            className="mt-3 flex h-3 w-full overflow-hidden rounded-pill bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]"
+            className="mt-3 flex h-3.5 w-full overflow-hidden rounded-pill bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] sm:h-3"
             role="img"
             aria-label={`تفکیک سهم‌ها: ${segments
               .map((segment) => `${segment.label} ${formatInt(segment.value)}`)
@@ -258,33 +252,53 @@ export function CampaignHero({
             )}
           </div>
 
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          {/* راهنمای تفکیک: در موبایل شبکهٔ دوستونی خوانا، در دسکتاپ ردیف افقی */}
+          <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
             {segments.map((segment) => (
-              <li key={segment.key} className="flex items-center gap-1.5 text-[0.72rem]">
-                <span aria-hidden className={cn("size-2 rounded-full", segment.className)} />
-                <span className="text-muted">{segment.label}</span>
-                <span className="num font-bold text-ink">{formatInt(segment.value)}</span>
+              <li
+                key={segment.key}
+                className="flex items-center gap-2 rounded-lg bg-surface-2/70 px-2.5 py-1.5 text-[0.72rem] sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0"
+              >
+                <span
+                  aria-hidden
+                  className={cn("size-2 shrink-0 rounded-full", segment.className)}
+                />
+                <span className="min-w-0 leading-tight text-balance text-muted sm:whitespace-nowrap">
+                  {segment.label}
+                </span>
+                <span className="num ms-auto shrink-0 font-bold text-ink sm:ms-0">
+                  {formatInt(segment.value)}
+                </span>
               </li>
             ))}
           </ul>
 
-          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.68rem] text-muted">
-            <span className="num">
-              جمع آوردهٔ آنلاین:{" "}
-              {formatTomanCompact(
-                transparency?.amounts_breakdown.collected_online_toman ??
-                  campaign.collected_online_toman,
-              )}
-            </span>
-            <span className="num">
-              واریزشده به خیریه:{" "}
-              {formatTomanCompact(
-                transparency?.amounts_breakdown.disbursed_to_benefactor_toman ??
-                  campaign.disbursed_amount_toman,
-              )}
-            </span>
-            <span className="num">هر سهم: {formatAmount(campaign.share_price_toman)} تومان</span>
-          </p>
+          <dl className="mt-3 grid gap-1.5 border-t border-line pt-3 text-[0.7rem] text-muted sm:mt-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:border-0 sm:pt-0">
+            <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-1.5">
+              <dt>جمع آوردهٔ آنلاین</dt>
+              <dd className="num font-semibold text-ink">
+                {formatTomanCompact(
+                  transparency?.amounts_breakdown.collected_online_toman ??
+                    campaign.collected_online_toman,
+                )}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-1.5">
+              <dt>واریزشده به خیریه</dt>
+              <dd className="num font-semibold text-ink">
+                {formatTomanCompact(
+                  transparency?.amounts_breakdown.disbursed_to_benefactor_toman ??
+                    campaign.disbursed_amount_toman,
+                )}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-1.5">
+              <dt>هر سهم</dt>
+              <dd className="num font-semibold text-ink">
+                {formatAmount(campaign.share_price_toman)} تومان
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
@@ -304,7 +318,7 @@ function Stat({
 }) {
   return (
     <div>
-      <dt className="flex items-center gap-1.5 text-[0.7rem] text-muted">
+      <dt className="flex items-center justify-center gap-1.5 text-[0.7rem] text-muted sm:justify-start">
         <span className={highlight ? "text-accent" : "text-muted"}>{icon}</span>
         {label}
       </dt>

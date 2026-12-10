@@ -10,7 +10,10 @@ const socialIcons = { instagram: AtSign, telegram: Send, aparat: Video } as cons
 
 export function SiteFooter() {
   return (
-    <footer className="inv-surface inv-rule relative mt-24 overflow-hidden border-t">
+    <footer
+      data-site-footer=""
+      className="inv-surface inv-rule relative mt-24 overflow-hidden border-t"
+    >
       {/* شست‌وشوی نور + شبکهٔ نقطه‌ای — هر دو از پالتِ تم */}
       <div aria-hidden className="inv-veil pointer-events-none absolute inset-0" />
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-[0.16]" />

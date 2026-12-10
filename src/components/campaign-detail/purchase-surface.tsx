@@ -174,7 +174,7 @@ export function PurchaseSurface({
                       <Plus className="size-3.5" aria-hidden />
                     </button>
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                     {quickValues.map((value) => (
                       <button
                         key={value}
@@ -298,7 +298,7 @@ export function PurchaseSurface({
               <button
                 type="button"
                 onClick={() => void copy(shareUrl, "link")}
-                className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[0.7rem] font-semibold text-ink-soft transition-colors hover:border-brand-soft hover:text-accent"
+                className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[0.7rem] font-semibold text-ink-soft transition-colors hover:border-brand-soft hover:text-accent"
               >
                 {copied === "link" ? (
                   <Check className="size-3.5 text-success" aria-hidden />
@@ -328,7 +328,10 @@ export function PurchaseSurface({
       </div>
 
       {/* ── نوار چسبان (موبایل) ─────────────────────────────────────────── */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      <div
+        data-detail-sticky-cta=""
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+      >
         <div className="flex items-center gap-2.5">
           <div className="min-w-0 flex-1">
             <p className="num text-[0.78rem] font-black text-ink">

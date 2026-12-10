@@ -114,9 +114,17 @@ export function CheckoutDialog({
   const [intent, setIntent] = useState<ExpressIntent | null>(null);
   const [otp, setOtp] = useState<string[]>(["", "", "", "", ""]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ title: string; action: string; fields?: string[] } | null>(
-    null,
-  );
+  /**
+   * هر خطا به گام خودش بسته است.
+   * چرا: پیش‌تر خطای «شمارهٔ نامعتبر» بعد از برگشتن به گام مبلغ هم روی صفحه
+   * می‌ماند؛ پیامِ گامِ قبلی نباید در گام دیگر ترسناک باشد.
+   */
+  const [error, setError] = useState<{
+    title: string;
+    action: string;
+    step: Step;
+    fields?: string[];
+  } | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [countdown, setCountdown] = useState(0);
 
@@ -156,6 +164,16 @@ export function CheckoutDialog({
     return () => clearTimeout(focusTimer);
   }, [open, step]);
 
+  /** جابه‌جایی بین گام‌ها همیشه خطای گام قبلی را پاک می‌کند. */
+  const goTo = useCallback((next: Step) => {
+    setError(null);
+    setStep(next);
+  }, []);
+
+  const clearStepError = useCallback((stepToClear: Step) => {
+    setError((previous) => (previous?.step === stepToClear ? null : previous));
+  }, []);
+
   const guidance = useCallback((cause: unknown) => {
     if (cause instanceof ApiError) {
       return {
@@ -175,7 +193,11 @@ export function CheckoutDialog({
   const sendCode = async () => {
     setError(null);
     if (!isValidIranMobile(phone)) {
-      setError({ title: "شمارهٔ موبایل معتبر نیست", action: "شماره را با ۰۹ و ۱۱ رقم وارد کنید." });
+      setError({
+        title: "شمارهٔ موبایل معتبر نیست",
+        action: "شماره را با ۰۹ و ۱۱ رقم وارد کنید.",
+        step: "phone",
+      });
       return;
     }
     // نیت‌نامه اختیاری است: بازکردنِ بخش، تعهد نمی‌سازد. فقط اگر کاربر چیزی
@@ -187,6 +209,7 @@ export function CheckoutDialog({
       setError({
         title: "نام صاحب نیت را بنویسید",
         action: "برای ثبت نیت‌نامه، نام صاحب نیت لازم است.",
+        step: "amount",
       });
       return;
     }
@@ -213,11 +236,11 @@ export function CheckoutDialog({
       });
       setIntent(result);
       setOtp(["", "", "", "", ""]);
-      setStep("otp");
+      goTo("otp");
       setCountdown(result.expiresInSeconds);
       setCooldown(120);
     } catch (cause) {
-      setError(guidance(cause));
+      setError({ ...guidance(cause), step: "phone" });
     } finally {
       setBusy(false);
     }
@@ -233,6 +256,7 @@ export function CheckoutDialog({
         setError({
           title: "نشانی درگاه معتبر نیست",
           action: "برای جلوگیری از سوءاستفاده متوقف شدیم. با پشتیبانی تماس بگیرید.",
+          step: "otp",
         });
         setBusy(false);
         return;
@@ -240,7 +264,7 @@ export function CheckoutDialog({
       setStep("redirect");
       window.location.assign(ticket.redirectUrl);
     } catch (cause) {
-      setError(guidance(cause));
+      setError({ ...guidance(cause), step: "otp" });
       setOtp(["", "", "", "", ""]);
       otpRefs.current[0]?.focus();
       setBusy(false);
@@ -342,20 +366,30 @@ export function CheckoutDialog({
 
         {/* بدنه */}
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
-          {error ? (
+          {error && error.step === step ? (
             <div
               role="alert"
-              className="mb-3 rounded-xl border border-danger/30 bg-danger/8 px-3 py-2.5 text-[0.76rem] leading-6"
+              className="mb-3 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/8 px-3 py-2.5 text-[0.76rem] leading-6"
             >
-              <p className="font-bold text-danger">{error.title}</p>
-              <p className="text-ink-soft">{error.action}</p>
-              {error.fields?.length ? (
-                <ul className="mt-1 list-inside list-disc text-ink-soft">
-                  {error.fields.slice(0, 3).map((field) => (
-                    <li key={field}>{field}</li>
-                  ))}
-                </ul>
-              ) : null}
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-danger">{error.title}</p>
+                <p className="text-ink-soft">{error.action}</p>
+                {error.fields?.length ? (
+                  <ul className="mt-1 list-inside list-disc text-ink-soft">
+                    {error.fields.slice(0, 3).map((field) => (
+                      <li key={field}>{field}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                aria-label="بستن پیام خطا"
+                className="-mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-danger/70 transition-colors hover:bg-danger/10 hover:text-danger"
+              >
+                <X className="size-3.5" aria-hidden />
+              </button>
             </div>
           ) : null}
 
@@ -396,7 +430,7 @@ export function CheckoutDialog({
                     <Plus className="size-4" aria-hidden />
                   </button>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                   {[1, 5, 10, 25, maxShares].map((value, index) => {
                     if (value < 1 || value > maxShares) return null;
                     const unique = [1, 5, 10, 25, maxShares].indexOf(value) === index;
@@ -569,6 +603,7 @@ export function CheckoutDialog({
                   onChange={(event) => {
                     const ascii = toAsciiDigits(event.target.value).replace(/[^\d+]/g, "");
                     setPhone(ascii.slice(0, 13));
+                    clearStepError("phone");
                   }}
                   inputMode="tel"
                   autoComplete="tel"
@@ -676,10 +711,7 @@ export function CheckoutDialog({
 
               <button
                 type="button"
-                onClick={() => {
-                  setStep("phone");
-                  setError(null);
-                }}
+                onClick={() => goTo("phone")}
                 className="text-[0.74rem] font-semibold text-muted underline-offset-4 hover:text-accent hover:underline"
               >
                 شماره را اشتباه زدم
@@ -703,7 +735,7 @@ export function CheckoutDialog({
               <Button
                 type="button"
                 size="lg"
-                onClick={() => setStep("phone")}
+                onClick={() => goTo("phone")}
                 disabled={!expressEnabled}
                 className="w-full"
               >
@@ -720,7 +752,7 @@ export function CheckoutDialog({
                   type="button"
                   variant="secondary"
                   size="lg"
-                  onClick={() => setStep("amount")}
+                  onClick={() => goTo("amount")}
                   disabled={busy}
                   className="shrink-0"
                 >
