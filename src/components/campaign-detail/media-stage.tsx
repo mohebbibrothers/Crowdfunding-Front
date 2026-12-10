@@ -78,7 +78,7 @@ export function MediaStage({
 
   return (
     <div>
-      <div className="group relative aspect-[4/3] max-h-[22rem] w-full overflow-hidden rounded-panel border border-line bg-surface shadow-e3 sm:aspect-[16/10] sm:max-h-[26rem] lg:aspect-[4/3] lg:max-h-none">
+      <div className="group relative aspect-[4/3] max-h-[20rem] w-full overflow-hidden rounded-panel border border-line bg-surface shadow-e3 sm:aspect-[16/9] sm:max-h-[21rem] lg:aspect-[4/3] lg:max-h-none">
         {current ? (
           current.kind === "video" ? (
             <video
