@@ -393,6 +393,20 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "ss01" 1;
   }
+
+  /*
+   * کدهای لاتین (کد کوتاه حرکت، کد سفیر، کد رهگیری).
+   * `ss01` در وزیرمتن رقم‌های لاتین را فارسی نشان می‌دهد — برای متن عالی است،
+   * اما «rel402» را به «rel۴۰۲» تبدیل می‌کند و کد را غیرقابل‌تشخیص می‌سازد.
+   * این کلاس همان stylistic set را برای همین تکه خاموش می‌کند.
+   */
+  .code-latin {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-feature-settings: "ss01" 0;
+    font-variant-numeric: normal;
+    letter-spacing: 0.02em;
+  }
 }
 
 @layer components {

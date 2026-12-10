@@ -42,6 +42,8 @@ export const matchingGrantSchema = z
     match_ratio: safeNumber,
     total_pool_shares: safeNumber,
     consumed_shares: safeNumber,
+    remaining_pool_shares: safeNumber,
+    expires_at: nullableString,
   })
   .nullable()
   .catch(null);
@@ -98,6 +100,142 @@ export const campaignSummarySchema = z.object({
 });
 
 export type CampaignCard = z.infer<typeof campaignSummarySchema>;
+
+/** رسانهٔ گالری حرکت (تصویر / ویدیو / مستند تاییدیه). */
+export const campaignMediaSchema = z.object({
+  id: safeString,
+  kind: safeString,
+  url: safeString,
+  caption: safeString,
+  display_order: safeNumber,
+});
+
+/** یک گام گزارش پیشرفت میدانی — `milestone_type` عیناً از `ImpactMilestoneType`. */
+export const impactUpdateSchema = z.object({
+  id: safeString,
+  milestone_type: safeString,
+  title: safeString,
+  body: safeString,
+  progress_percent: safeNumber,
+  spent_amount_rial: safeNumber,
+  spent_amount_toman: safeNumber,
+  media_urls: z.array(safeString).catch([]),
+  created_at: safeString,
+  created_at_jalali: nullableString,
+});
+
+/**
+ * جزئیات کامل یک حرکت.
+ * روی `campaignSummarySchema` سوار می‌شود تا هر فیلد مشترک یک تعریف داشته
+ * باشد؛ فقط فیلدهایی که در فهرست نمی‌آیند این‌جا اضافه شده‌اند.
+ */
+export const campaignDetailSchema = campaignSummarySchema.extend({
+  why_and_what: safeString,
+  video_url: safeString,
+  min_shares_per_order: safeNumber,
+  max_shares_per_order: safeNumber,
+  collected_online_rial: safeNumber,
+  collected_online_toman: safeNumber,
+  matched_amount_rial: safeNumber,
+  matched_amount_toman: safeNumber,
+  external_amount_rial: safeNumber,
+  external_amount_toman: safeNumber,
+  allow_anonymous: z.boolean().catch(true),
+  allow_dedication: z.boolean().catch(true),
+  media_items: z.array(campaignMediaSchema).catch([]),
+  impact_updates: z.array(impactUpdateSchema).catch([]),
+  starts_at: nullableString,
+  completed_at: nullableString,
+  has_financial_activity: z.boolean().catch(false),
+});
+
+export type CampaignDetail = z.infer<typeof campaignDetailSchema>;
+export type CampaignMedia = z.infer<typeof campaignMediaSchema>;
+export type ImpactUpdate = z.infer<typeof impactUpdateSchema>;
+
+/** حامی اعلام‌شدهٔ یک حرکت (نام عمومی، سهم، یادداشت، نیت). */
+export const campaignSupporterSchema = z.object({
+  supporter_name: safeString,
+  shares_count: safeNumber,
+  matched_shares_awarded: safeNumber,
+  public_note: nullableString,
+  honoree_name: nullableString,
+  paid_at: nullableString,
+  paid_at_jalali: safeString,
+});
+
+export type CampaignSupporter = z.infer<typeof campaignSupporterSchema>;
+
+/** تفکیک سهم‌ها و مبالغ برای دیوار شفافیت حرکت. */
+export const campaignTransparencySchema = z.object({
+  campaign_id: safeString,
+  campaign_slug: safeString,
+  campaign_title: safeString,
+  benefactor_name: safeString,
+  shares_breakdown: z
+    .object({
+      total_shares: safeNumber,
+      paid_online_shares: safeNumber,
+      matched_sponsor_shares: safeNumber,
+      external_offline_shares: safeNumber,
+      reserved_shares: safeNumber,
+      remaining_shares: safeNumber,
+    })
+    .catch({
+      total_shares: 0,
+      paid_online_shares: 0,
+      matched_sponsor_shares: 0,
+      external_offline_shares: 0,
+      reserved_shares: 0,
+      remaining_shares: 0,
+    }),
+  amounts_breakdown: z
+    .object({
+      target_amount_rial: safeNumber,
+      target_amount_toman: safeNumber,
+      collected_online_rial: safeNumber,
+      collected_online_toman: safeNumber,
+      matched_amount_rial: safeNumber,
+      matched_amount_toman: safeNumber,
+      external_amount_rial: safeNumber,
+      external_amount_toman: safeNumber,
+      disbursed_to_benefactor_rial: safeNumber,
+      disbursed_to_benefactor_toman: safeNumber,
+    })
+    .catch({
+      target_amount_rial: 0,
+      target_amount_toman: 0,
+      collected_online_rial: 0,
+      collected_online_toman: 0,
+      matched_amount_rial: 0,
+      matched_amount_toman: 0,
+      external_amount_rial: 0,
+      external_amount_toman: 0,
+      disbursed_to_benefactor_rial: 0,
+      disbursed_to_benefactor_toman: 0,
+    }),
+  merkle_anchor: z
+    .object({
+      batch_id: safeString,
+      merkle_root: safeString,
+      leaf_count: safeNumber,
+      anchored_at: safeString,
+    })
+    .nullable()
+    .catch(null),
+  external_contributions: z
+    .array(
+      z.object({
+        source_name: safeString,
+        shares_count: safeNumber,
+        amount_toman: safeNumber,
+        recorded_at_jalali: safeString,
+      }),
+    )
+    .catch([]),
+});
+
+export type CampaignTransparency = z.infer<typeof campaignTransparencySchema>;
 
 export const campaignListSchema = z.object({
   ordering: safeString,

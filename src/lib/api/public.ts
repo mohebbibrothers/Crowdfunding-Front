@@ -1,12 +1,19 @@
-import { apiRequestSafe } from "./client";
+import { apiRequest, apiRequestSafe } from "./client";
+import { ApiError } from "./errors";
 import {
   benefactorPublicSchema,
+  campaignDetailSchema,
   campaignListSchema,
+  campaignSupporterSchema,
+  campaignTransparencySchema,
   categorySchema,
   charityJarSchema,
   platformMetaSchema,
   type BenefactorCard,
   type CampaignCard,
+  type CampaignDetail,
+  type CampaignSupporter,
+  type CampaignTransparency,
   type CategoryItem,
   type CharityJarCard,
   type PlatformFeatures,
@@ -147,4 +154,64 @@ export async function getPlatform(): Promise<PlatformSnapshot> {
     appVersion: parsed.data.app_version,
     online: true,
   };
+}
+
+/**
+ * جزئیات کامل یک حرکت با نامک یا کد پیوندک کوتاه.
+ *
+ * `ok: false` یعنی «پیدا نشد یا سرویس در دسترس نیست»؛ تصمیم ۴۰۴ با صفحه
+ * گرفته می‌شود، نه این‌جا — تا قطعی موقت API به «حذف حرکت» تعبیر نشود.
+ */
+export async function getCampaign(identifier: string): Promise<{
+  campaign: CampaignDetail | null;
+  ok: boolean;
+  /** کد وضعیت HTTP؛ ۴۰۴ یعنی «حرکت وجود ندارد»، ۰ یعنی «سرویس در دسترس نیست». */
+  status: number;
+}> {
+  try {
+    const raw = await apiRequest("v1_campaigns_retrieve", {
+      params: { identifier },
+      next: { revalidate: PUBLIC_REVALIDATE, tags: ["campaigns", `campaign:${identifier}`] },
+    });
+    const parsed = campaignDetailSchema.safeParse(raw);
+    if (!parsed.success) return { campaign: null, ok: false, status: 502 };
+    return { campaign: parsed.data, ok: true, status: 200 };
+  } catch (error) {
+    const status = error instanceof ApiError ? error.status : 0;
+    if (process.env.NODE_ENV !== "test") {
+      console.warn(`[api] v1_campaigns_retrieve failed: ${status}`);
+    }
+    return { campaign: null, ok: false, status };
+  }
+}
+
+/** حامیانی که اجازهٔ نمایش عمومی داده‌اند (نام کوتاه‌شده، سهم، یادداشت، نیت). */
+export async function listCampaignSupporters(identifier: string): Promise<{
+  items: CampaignSupporter[];
+  ok: boolean;
+}> {
+  const raw = await apiRequestSafe("v1_campaigns_supporters_list", {
+    params: { identifier },
+    next: { revalidate: PUBLIC_REVALIDATE, tags: [`campaign:${identifier}`] },
+  });
+  if (!Array.isArray(raw)) return { items: [], ok: false };
+  const items = raw
+    .map((item) => campaignSupporterSchema.safeParse(item))
+    .filter((result): result is { success: true; data: CampaignSupporter } => result.success)
+    .map((result) => result.data);
+  return { items, ok: true };
+}
+
+/** تفکیک سهم/مبلغ + لنگر مرکل + مشارکت‌های خارج از سامانه. */
+export async function getCampaignTransparency(identifier: string): Promise<{
+  transparency: CampaignTransparency | null;
+  ok: boolean;
+}> {
+  const raw = await apiRequestSafe("v1_campaigns_transparency_retrieve", {
+    params: { identifier },
+    next: { revalidate: PUBLIC_REVALIDATE, tags: [`campaign:${identifier}`] },
+  });
+  const parsed = campaignTransparencySchema.safeParse(raw);
+  if (!parsed.success) return { transparency: null, ok: false };
+  return { transparency: parsed.data, ok: true };
 }
