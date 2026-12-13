@@ -256,9 +256,10 @@ export interface FinancialHealth { status: FinancialHealthStatusEnum; generated_
 * `attention_required` - attention_required */
 export type FinancialHealthStatusEnum = "healthy" | "attention_required";
 
-/** * `sandbox` - درگاه تعاملی آزمایشی (Sandbox)
+/** * `besat` - پرداخت از طریق بعثت — زیبال
+* `sandbox` - درگاه تعاملی آزمایشی (Sandbox)
 * `zarinpal` - درگاه پرداخت زرین‌پال */
-export type GatewayNameEnum = "sandbox" | "zarinpal";
+export type GatewayNameEnum = "besat" | "sandbox" | "zarinpal";
 
 /** پاسخ بررسی سلامت سامانه.
 
@@ -430,7 +431,7 @@ export interface PaymentRefundInputRequest { reason: string; bank_reference?: st
 export type PaymentStatusEnum = "initiated" | "verified" | "failed" | "abandoned" | "refunded";
 
 /** پاسخ تأیید تراکنش درگاه پرداخت. */
-export interface PaymentVerifyResponse { verified: boolean; payment_status: string; contribution_id: string; ref_id: string; shares_count: number; matched_shares_awarded: number; amount_rial: number; amount_toman: number; receipt_number: (string | null); verification_code: (string | null); dedication_token: (string | null); }
+export interface PaymentVerifyResponse { contribution_status: string; gateway_name: string; campaign_slug: string; target_title: string; paid_at: (string | null); verified: boolean; payment_status: string; contribution_id: string; ref_id: string; shares_count: number; matched_shares_awarded: number; amount_rial: number; amount_toman: number; receipt_number: (string | null); verification_code: (string | null); dedication_token: (string | null); }
 
 /** پاسخ نقطهٔ پایانی ``GET /api/v1/meta`` برای بوت‌استرپ فرانت‌اند. */
 export interface PlatformMeta { service: string; environment: string; api_version: string; app_version: string; supported_versions: Array<string>; currency_base: string; currency_display_units: Array<string>; timezone: string; today_jalali: string; features: { anonymous_and_live_feed: boolean; charity_general_jars: boolean; express_one_step_checkout: boolean; external_offline_funding: boolean; impact_updates: boolean; matching_grants: boolean; merkle_transparency: boolean; shortlinks_and_ambassadors: boolean; spiritual_dedications: boolean; }; share_hold_ttl_minutes: number; }
@@ -541,8 +542,12 @@ export interface SandboxPaymentOutput { authority: string; amount_rial: number; 
 /** نمای یک نشست فعال در فهرست دستگاه‌های کاربر. */
 export interface SessionItemOutput { id: string; device: string; network: string; mfa_verified: boolean; created_at: string; last_seen_at: string; is_current: boolean; }
 
+/** * `sandbox` - درگاه تعاملی آزمایشی (Sandbox)
+* `zarinpal` - درگاه پرداخت زرین‌پال */
+export type SettlementIngestGatewayNameEnum = "sandbox" | "zarinpal";
+
 /** بدنهٔ ورود یک صورت‌حساب تسویهٔ درگاه. */
-export interface SettlementIngestRequest { gateway_name: GatewayNameEnum; source_kind?: SettlementIngestSourceKindEnum; period_start: string; period_end: string; declared_total_rial?: (number | null); original_filename?: string; rows: Array<SettlementRowInputRequest>; }
+export interface SettlementIngestRequest { gateway_name: SettlementIngestGatewayNameEnum; source_kind?: SettlementIngestSourceKindEnum; period_start: string; period_end: string; declared_total_rial?: (number | null); original_filename?: string; rows: Array<SettlementRowInputRequest>; }
 
 /** * `csv` - CSV
 * `xlsx` - اکسل

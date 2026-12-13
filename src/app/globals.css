@@ -975,3 +975,32 @@
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Financial artifacts print without navigation, dialogs or unrelated controls. */
+@media print {
+  body:has(.payment-printable) {
+    background: white;
+    color: black;
+  }
+  body:has(.payment-printable) header,
+  body:has(.payment-printable) [data-site-footer],
+  body:has(.payment-printable) .payment-no-print,
+  body:has(.payment-printable) dialog {
+    display: none !important;
+  }
+  .payment-page {
+    padding: 0 !important;
+    background: white !important;
+  }
+  .payment-printable {
+    box-shadow: none !important;
+    max-width: none !important;
+    border-color: #ccc;
+    background: white !important;
+    color: black !important;
+  }
+  .payment-printable * {
+    color: black !important;
+    text-shadow: none !important;
+  }
+}

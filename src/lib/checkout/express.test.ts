@@ -28,3 +28,16 @@ describe("isSafeGatewayUrl", () => {
     expect(isSafeGatewayUrl("/pg/StartPay/A0001")).toBe(false);
   });
 });
+
+it("accepts only the exact Besat bridge launch route", () => {
+  const id = "11111111-2222-3333-4444-555555555555";
+  expect(isSafeGatewayUrl(`https://besat.me/api/v1/payment-bridge/start/${id}/`)).toBe(true);
+  for (const url of [
+    "https://besat.me/",
+    `https://besat.me.evil.test/api/v1/payment-bridge/start/${id}/`,
+    `https://besat.me:8443/api/v1/payment-bridge/start/${id}/`,
+    `https://user@besat.me/api/v1/payment-bridge/start/${id}/`,
+    `https://besat.me/api/v1/payment-bridge/start/${id}/?next=evil`,
+  ])
+    expect(isSafeGatewayUrl(url)).toBe(false);
+});

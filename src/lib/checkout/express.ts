@@ -118,6 +118,7 @@ export async function confirmExpress(intentId: string, code: string): Promise<Ex
 const ALLOWED_GATEWAY_HOSTS = [
   "zarinpal.com",
   "www.zarinpal.com",
+  "payment.zarinpal.com",
   "sandbox.zarinpal.com",
   "alavi-fars.ir",
   "api.alavi-fars.ir",
@@ -131,13 +132,21 @@ export function isSafeGatewayUrl(value: string): boolean {
   try {
     const url = new URL(value);
     const host = url.hostname.toLowerCase();
+    if (url.username || url.password || url.hash) return false;
+    if (host === "besat.me")
+      return (
+        url.protocol === "https:" &&
+        (!url.port || url.port === "443") &&
+        !url.search &&
+        /^\/api\/v1\/payment-bridge\/start\/[a-f0-9-]{36}\/$/.test(url.pathname)
+      );
+    if (url.port && url.port !== "443" && !LOCAL_GATEWAY_HOSTS.some((local) => host === local))
+      return false;
     // درگاهِ محلی فقط بیرون از تولید مجاز است؛ در تولید هیچ‌گاه http باز نمی‌کنیم.
     const localGateway = !env.isProduction && LOCAL_GATEWAY_HOSTS.some((local) => host === local);
     if (localGateway) return true;
     if (url.protocol !== "https:") return false;
-    return ALLOWED_GATEWAY_HOSTS.some(
-      (allowed) => host === allowed || host.endsWith(`.${allowed}`),
-    );
+    return ALLOWED_GATEWAY_HOSTS.some((allowed) => host === allowed);
   } catch {
     return false;
   }
