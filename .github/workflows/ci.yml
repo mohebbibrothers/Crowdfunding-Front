@@ -59,7 +59,9 @@ jobs:
         run: |
           cp -r .next/static .next/standalone/.next/static
           cp -r public .next/standalone/public
+          printf '%s\n' "$GITHUB_SHA" > .next/standalone/BUILD_COMMIT
           tar -czf front-build.tar.gz -C .next/standalone .
+          sha256sum front-build.tar.gz > front-build.tar.gz.sha256
           ls -lh front-build.tar.gz
 
       - name: انتشار بسته روی Releases
@@ -67,6 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view build-latest >/dev/null 2>&1 \
-            || gh release create build-latest --title "بیلد آخر فرانت" --notes "خروجی خودکار CI — با هر push به main جایگزین می‌شود."
-          gh release upload build-latest front-build.tar.gz --clobber
+          TAG="build-${GITHUB_SHA}"
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --target "$GITHUB_SHA" --title "Front ${GITHUB_SHA:0:12}" --notes "Standalone build bound to this commit."
+          gh release upload "$TAG" front-build.tar.gz front-build.tar.gz.sha256 --clobber

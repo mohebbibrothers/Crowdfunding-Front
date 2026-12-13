@@ -27,19 +27,24 @@ AVAIL_MB=$(( $(df -Pk "$HOME" | awk 'NR==2{print $4}') / 1024 ))
 echo "فضای آزاد: ${AVAIL_MB}MB"
 
 step "۲/۶ واکشی کد (برای server.js و .env)"
-git fetch --prune origin
-git checkout "$BRANCH"
-git reset --hard "origin/$BRANCH"
+mkdir -p "$APP_DIR/tmp"
+exec 9>"$APP_DIR/tmp/deploy.lock"
+flock -n 9 || fail "استقرار دیگری در حال اجراست."
+git diff --quiet && git diff --cached --quiet || fail "تغییر محلی وجود دارد؛ برای جلوگیری از حذف آن متوقف شد."
+git fetch --prune origin "$BRANCH"
+TARGET="$(git rev-parse "origin/$BRANCH")"
+git merge-base --is-ancestor HEAD "$TARGET" || fail "شاخه محلی از ریموت منشعب شده است."
 
-step "۳/۶ دانلود بستهٔ اجرا از Releases"
-URL="https://github.com/$REPO/releases/download/build-latest/front-build.tar.gz"
-TMP_TAR="$(mktemp -t front-build.XXXXXX.tar.gz)"
-if ! curl -fsSL --retry 3 --max-time 180 -o "$TMP_TAR" "$URL"; then
-  rm -f "$TMP_TAR"
-  fail "دانلود بسته ناموفق بود: $URL
-یعنی CI هنوز آرتیفکت را منتشر نکرده یا Workflow شکست خورده است."
-fi
-echo "اندازهٔ بسته: $(du -h "$TMP_TAR" | cut -f1)"
+step "۳/۶ دانلود بستهٔ دقیق همین کامیت"
+URL="https://github.com/$REPO/releases/download/build-$TARGET/front-build.tar.gz"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+TMP_TAR="$TMP_DIR/front-build.tar.gz"
+curl -fSL --retry 3 --max-time 180 -o "$TMP_TAR" "$URL" || fail "بستهٔ این کامیت هنوز منتشر نشده؛ CI را بررسی کنید."
+curl -fsSL --retry 3 --max-time 60 -o "$TMP_TAR.sha256" "$URL.sha256"
+(cd "$TMP_DIR" && sha256sum -c front-build.tar.gz.sha256)
+[ "$(tar -xOf "$TMP_TAR" ./BUILD_COMMIT)" = "$TARGET" ] || fail "کامیت بسته با کد مطابقت ندارد."
+git merge --ff-only "$TARGET"
 
 step "۴/۶ باز کردن بسته در runtime/"
 rm -rf "$APP_DIR/runtime.new"
@@ -69,7 +74,8 @@ if [ -d "$APP_DIR/runtime/.next/static" ]; then
   echo "دارایی‌های بیلد قبلی نگه داشته شد."
 fi
 
-rm -rf "$APP_DIR/runtime"
+rm -rf "$APP_DIR/runtime.previous"
+if [ -d "$APP_DIR/runtime" ]; then mv "$APP_DIR/runtime" "$APP_DIR/runtime.previous"; fi
 mv "$APP_DIR/runtime.new" "$APP_DIR/runtime"
 echo "حجم runtime: $(du -sh "$APP_DIR/runtime" | cut -f1)"
 
@@ -79,13 +85,19 @@ touch "$APP_DIR/tmp/restart.txt"
 
 step "۶/۶ بررسی سلامت"
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  CODE=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 20 \
+  CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
     --resolve "alavi-fars.ir:443:$SERVER_IP" "$SITE_URL/" || echo 000)
   echo "تلاش $i → $CODE"
   [ "$CODE" = "200" ] && { printf '\n✅ استقرار با موفقیت انجام شد.\n'; exit 0; }
   sleep 6
 done
 
+if [ -d "$APP_DIR/runtime.previous" ]; then
+  rm -rf "$APP_DIR/runtime"
+  mv "$APP_DIR/runtime.previous" "$APP_DIR/runtime"
+  touch "$APP_DIR/tmp/restart.txt"
+  echo "بستهٔ اجرایی قبلی بازگردانده شد؛ کد مخزن روی نسخهٔ جدید باقی است." >&2
+fi
 printf '\n⚠️ سایت ۲۰۰ برنگرداند.\n' >&2
 echo "لاگ Passenger: ~/logs/passenger-front.log" >&2
 tail -15 ~/logs/passenger-front.log 2>/dev/null >&2 || true
